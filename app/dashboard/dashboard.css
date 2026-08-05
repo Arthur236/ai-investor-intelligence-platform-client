@@ -1,0 +1,380 @@
+.dashboard-shell {
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Siders stay pinned to the viewport; only the sections below scroll. */
+.dashboard-main {
+  height: 100%;
+  overflow: hidden;
+}
+
+.dashboard-shell .num {
+  font-family: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -- Sider -- */
+.dashboard-sider.ant-layout-sider .ant-layout-sider-children {
+  overflow-y: auto;
+}
+.dashboard-sider__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px;
+}
+.dashboard-sider.ant-layout-sider-collapsed .dashboard-sider__brand {
+  flex-direction: column;
+  padding: 14px 10px;
+}
+.dashboard-sider__toggle {
+  margin-left: auto;
+}
+.dashboard-sider.ant-layout-sider-collapsed .dashboard-sider__toggle {
+  margin-left: 0;
+}
+.dashboard-sider__mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  flex: none;
+  background: var(--dash-accent);
+  color: #061024;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 12.5px;
+}
+.dashboard-sider__word {
+  font-weight: 800;
+  font-size: 14.5px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--dash-text);
+}
+
+.dashboard-sider__dragger.ant-upload-wrapper {
+  padding: 0 14px 12px;
+  display: block;
+}
+.dashboard-sider__dragger .ant-upload-drag {
+  background: transparent;
+  border-color: var(--dash-border);
+}
+.dashboard-sider__dragger .ant-upload-drag:hover {
+  border-color: var(--dash-accent);
+}
+.dashboard-sider__dragger .ant-upload-drag-icon .anticon {
+  color: var(--dash-accent);
+  font-size: 20px;
+}
+.dashboard-sider__dragger-title {
+  font-size: 12px;
+  font-weight: 700;
+  margin: 4px 0 0;
+}
+.dashboard-sider__dragger-hint {
+  font-size: 10.5px;
+  color: var(--dash-text-faint);
+  margin: 2px 0 0;
+}
+
+/* -- Panel toggle button (shared by both siders) -- */
+.panel-toggle-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--dash-border);
+  background: transparent;
+  color: var(--dash-text-faint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.panel-toggle-btn:hover {
+  background: var(--dash-border-soft);
+  color: var(--dash-text);
+  border-color: var(--dash-accent);
+}
+
+/* -- Market ticker -- */
+.market-ticker {
+  height: 30px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--dash-border);
+}
+.market-ticker__track {
+  display: flex;
+  gap: 36px;
+  white-space: nowrap;
+  animation: market-ticker-scroll 34s linear infinite;
+  padding-left: 100%;
+}
+@keyframes market-ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .market-ticker__track { animation: none; }
+}
+.market-ticker__item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+}
+.market-ticker__symbol { font-weight: 700; color: var(--dash-text-faint); }
+.market-ticker__value {
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  color: var(--dash-text);
+}
+.market-ticker__change.is-up { color: var(--dash-good); }
+.market-ticker__change.is-down { color: var(--dash-critical); }
+
+/* -- Content -- */
+.dashboard-content {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.dashboard-content__header h2 {
+  font-size: 19px;
+  font-weight: 800;
+  margin: 0;
+}
+.dashboard-content__sub {
+  font-size: 12.5px;
+  color: var(--dash-text-faint);
+  margin-top: 3px;
+}
+
+/* -- KPI comparison cards -- */
+.kpi-card__head {
+  display: flex;
+  flex-direction: column;
+}
+.kpi-card__label {
+  font-size: 13px;
+  font-weight: 700;
+}
+.kpi-card__sub {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--dash-text-faint);
+  margin-top: 2px;
+}
+.kpi-card__row-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.kpi-card__row + .kpi-card__row {
+  margin-top: 8px;
+}
+.kpi-card__badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.kpi-card__name {
+  font-size: 12.5px;
+  font-weight: 700;
+  flex: 1;
+}
+.kpi-card__value {
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 13px;
+}
+.kpi-card__bar-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--dash-border-soft);
+  overflow: hidden;
+  margin: 7px 0 0 36px;
+}
+.kpi-card__bar-fill {
+  height: 100%;
+  border-radius: 2px;
+}
+
+/* -- Qualitative deep-dive -- */
+.qualitative-deep-dive__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.qualitative-deep-dive__title {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+}
+.qualitative-deep-dive__sub {
+  font-size: 12.5px;
+  color: var(--dash-text-faint);
+  margin-top: 2px;
+}
+.qualitative-deep-dive__grid {
+  margin-top: 14px;
+}
+.qualitative-deep-dive__card-title.is-good { color: var(--dash-good); }
+.qualitative-deep-dive__card-title.is-warn { color: var(--dash-warn); }
+
+.qual-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.qual-list__item {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--dash-border-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.qual-list__item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.qual-list__item:first-child {
+  padding-top: 0;
+}
+.qual-list__item .anticon {
+  margin-top: 2px;
+  flex: none;
+}
+.qual-list__item.is-good .anticon { color: var(--dash-good); }
+.qual-list__item.is-warn .anticon { color: var(--dash-warn); }
+
+/* -- AI Analyst rail -- */
+.ai-rail.ant-layout-sider {
+  border-left: 1px solid var(--dash-border);
+}
+.ai-rail .ant-layout-sider-children {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.ai-rail__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-bottom: 1px solid var(--dash-border-soft);
+}
+.ai-rail__mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  flex: none;
+  background: var(--dash-accent-soft);
+  color: var(--dash-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ai-rail__head-text {
+  flex: 1;
+  min-width: 0;
+}
+.ai-rail__head-text h4 {
+  font-size: 13px;
+  font-weight: 800;
+  margin: 0;
+  color: var(--dash-text);
+}
+.ai-rail__head-text p {
+  font-size: 10.5px;
+  color: var(--dash-text-faint);
+  margin: 1px 0 0;
+}
+.ai-rail__collapse-btn {
+  margin-left: auto;
+}
+.ai-rail.ant-layout-sider-collapsed .ai-rail__head {
+  flex-direction: column;
+  padding: 14px 8px;
+}
+.ai-rail.ant-layout-sider-collapsed .ai-rail__collapse-btn {
+  margin-left: 0;
+}
+.ai-rail__thread {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ai-rail__message {
+  display: flex;
+  gap: 8px;
+}
+.ai-rail__message.is-user {
+  flex-direction: row-reverse;
+}
+.ai-rail__avatar {
+  background: var(--dash-accent-soft);
+  color: var(--dash-accent);
+}
+.ai-rail__message.is-user .ai-rail__avatar {
+  background: var(--dash-border-soft);
+}
+.ai-rail__bubble {
+  font-size: 12.5px;
+  line-height: 1.55;
+  padding: 9px 12px;
+  max-width: 220px;
+  border-radius: 4px 12px 12px 12px;
+  background: var(--dash-border-soft);
+  color: var(--dash-text);
+}
+.ai-rail__message.is-user .ai-rail__bubble {
+  background: var(--dash-accent);
+  color: #061024;
+  border-radius: 12px 4px 12px 12px;
+}
+.ai-rail__composer {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--dash-border-soft);
+}
+.ai-rail__send-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: none;
+  background: var(--dash-accent);
+  color: #061024;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+  transition: opacity 120ms ease;
+}
+.ai-rail__send-btn:hover {
+  opacity: 0.88;
+}
