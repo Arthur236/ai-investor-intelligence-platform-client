@@ -9,8 +9,10 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import { themes } from "./theme";
+import { ThemeModeProvider, useThemeMode } from "./theme-mode";
+
 import "./index.css";
-import { theme } from "./theme";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -43,11 +45,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function App() {
+function ThemedOutlet() {
+  const { mode } = useThemeMode();
   return (
-    <ConfigProvider theme={theme}>
+    <ConfigProvider theme={themes[mode]}>
       <Outlet />
     </ConfigProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeModeProvider>
+      <ThemedOutlet />
+    </ThemeModeProvider>
   );
 }
 

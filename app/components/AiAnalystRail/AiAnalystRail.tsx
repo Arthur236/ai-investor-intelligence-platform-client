@@ -2,8 +2,8 @@ import { RobotOutlined, SendOutlined, UserOutlined } from "@ant-design/icons";
 import { Avatar, Input, Layout } from "antd";
 import { useState } from "react";
 
-import { chatThread, type ChatMessage } from "./data";
-import { PanelToggleIcon } from "./PanelToggleIcon";
+import { chatThread, type ChatMessage } from "../../mocks/data";
+import { PanelToggleIcon } from "../PanelToggleIcon/PanelToggleIcon";
 
 const { Sider } = Layout;
 
@@ -57,7 +57,13 @@ export function AiAnalystRail() {
                 <Avatar
                   size={24}
                   className="ai-rail__avatar"
-                  icon={message.role === "assistant" ? <RobotOutlined /> : <UserOutlined />}
+                  icon={
+                    message.role === "assistant" ? (
+                      <RobotOutlined />
+                    ) : (
+                      <UserOutlined />
+                    )
+                  }
                 />
                 <div className="ai-rail__bubble">{message.text}</div>
               </div>

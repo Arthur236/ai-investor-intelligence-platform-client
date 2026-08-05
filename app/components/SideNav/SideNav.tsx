@@ -1,30 +1,15 @@
-import {
-  AppstoreOutlined,
-  BankOutlined,
-  FileTextOutlined,
-  InboxOutlined,
-  SettingOutlined,
-  ThunderboltOutlined,
-} from "@ant-design/icons";
+import { AppstoreOutlined, InboxOutlined } from "@ant-design/icons";
 import { Layout, Menu, Upload, type MenuProps, type UploadProps } from "antd";
 
-import { PanelToggleIcon } from "./PanelToggleIcon";
+import { useThemeMode } from "../../theme-mode";
+import { PanelToggleIcon } from "../PanelToggleIcon/PanelToggleIcon";
+import { ThemeToggle } from "../ThemeToggle/ThemeToggle";
 
 const { Sider } = Layout;
 const { Dragger } = Upload;
 
 const navItems: MenuProps["items"] = [
   { key: "overview", icon: <AppstoreOutlined />, label: "Overview" },
-  { key: "reports", icon: <FileTextOutlined />, label: "Reports" },
-  { key: "companies", icon: <BankOutlined />, label: "Companies" },
-  { key: "insights", icon: <ThunderboltOutlined />, label: "Insights" },
-  {
-    type: "group",
-    label: "Workspace",
-    children: [
-      { key: "settings", icon: <SettingOutlined />, label: "Settings" },
-    ],
-  },
 ];
 
 const draggerProps: UploadProps = {
@@ -41,9 +26,11 @@ interface SideNavProps {
 }
 
 export function SideNav({ collapsed, onCollapse }: SideNavProps) {
+  const { mode } = useThemeMode();
+
   return (
     <Sider
-      theme="dark"
+      theme={mode}
       width={224}
       collapsedWidth={72}
       collapsed={collapsed}
@@ -78,11 +65,15 @@ export function SideNav({ collapsed, onCollapse }: SideNavProps) {
       )}
 
       <Menu
-        theme="dark"
+        theme={mode}
         mode="inline"
         selectedKeys={["overview"]}
         items={navItems}
       />
+
+      <div className="dashboard-sider__footer">
+        <ThemeToggle collapsed={collapsed} />
+      </div>
     </Sider>
   );
 }

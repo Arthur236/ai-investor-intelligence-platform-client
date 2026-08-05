@@ -9,25 +9,28 @@ AI Investor Intelligence Platform — client app. A company-research workspace: 
 - **React Router 8** in framework mode, SSR enabled (`react-router.config.ts`)
 - **Vite 8** as dev server / bundler
 - **antd 6** (Ant Design) for UI components, `@ant-design/icons` for icons
+- **lottie-react** (wraps `lottie-web`) for the animated theme-toggle icons
 - **TypeScript**, **pnpm** as package manager
 - Served via `@react-router/serve` (`package.json` → `start` script)
 
 ## Structure
-- `app/root.tsx` — root layout; wraps the app in antd's `ConfigProvider`
+- `app/root.tsx` — root layout; wraps the app in `ThemeModeProvider` then antd's `ConfigProvider` (picks `themes[mode]` from `theme.ts`)
+- `app/theme.ts` — antd `ThemeConfig`s: dark "Signal" (`darkTheme`, the approved dashboard concept) and light "Horizon" (`lightTheme`), exported together as `themes: Record<ThemeMode, ThemeConfig>`
+- `app/theme-mode.tsx` — `ThemeModeProvider`/`useThemeMode`: holds the current `"dark" | "light"` mode, persists it to `localStorage`, and mirrors it onto `<html data-theme>` for the plain-CSS parts of the page (see gotcha below on the SSR default)
 - `app/routes.ts` — route table
 - `app/routes/home.tsx` — index route, renders `Dashboard`
-- `app/theme.ts` — antd `ThemeConfig`: dark "Signal" theme (`theme.darkAlgorithm` + token overrides), the approved dashboard concept
 - `app/dashboard/` — the dashboard feature
-  - `Dashboard.tsx` — composes the layout (sider + topbar + ticker + content + AI rail); bridges antd theme tokens to plain CSS via `--dash-*` custom properties (see `dashboard.css`)
-  - `SideNav.tsx` — dark collapsible nav + report-ingestion dropzone (`Upload.Dragger`)
-  - `DashboardTopBar.tsx` — search, notifications, avatar
+  - `Dashboard.tsx` — composes the layout (sider + ticker + content + AI rail); bridges antd theme tokens to plain CSS via `--dash-*` custom properties (see `dashboard.css`)
+  - `SideNav.tsx` — collapsible nav (brand, ingest dropzone, single "Overview" item, theme toggle pinned to the bottom); `theme={mode}` on its `Sider`/`Menu` so it follows the active theme
+  - `ThemeToggle.tsx` — the pinned sun/moon switch; renders two `lottie-react` `<Lottie>` icons (`lottie/sun.json`, `lottie/moon.json`, both hand-authored) absolutely stacked and cross-faded via CSS opacity/transform based on `useThemeMode()`
+  - `lottie/sun.json`, `lottie/moon.json` — small hand-built Lottie animations (detached, slowly rotating rays that pulse in size + breathing core; a crescent drawn as a single custom bezier path + twinkling stars). No external asset fetch — see JOURNAL for why, and for a lottie-web keyframe gotcha hit while authoring these (missing `i`/`o` easing on a keyframe throws and silently blanks the whole animation, not just that property).
   - `MarketTicker.tsx` — scrolling index ticker (CSS-animated, respects `prefers-reduced-motion`)
   - `KpiComparisonGrid.tsx` — per-metric cards comparing companies with proportional bars
   - `QualitativeDeepDive.tsx` — company-selectable growth-drivers/risk-factors panels
-  - `AiAnalystRail.tsx` — persistent, collapsible chat panel (right-docked `Layout.Sider`)
+  - `AiAnalystRail.tsx` — persistent, collapsible chat panel (right-docked `Layout.Sider`, always `theme="light"` by design — an intentional accent panel, independent of the app-wide mode)
   - `data.ts` — typed mock data (companies, metrics, qualitative content, ticker, chat thread)
-  - `dashboard.css` — the styling antd tokens can't express (marquee keyframes, KPI bars, chat bubbles); reads `--dash-*` vars set by `Dashboard.tsx`
-- `vite.config.ts` — has SSR-specific antd workarounds, see gotchas below
+  - `dashboard.css` — the styling antd tokens can't express (marquee keyframes, KPI bars, chat bubbles, theme-toggle track/thumb); reads `--dash-*` vars set by `Dashboard.tsx`
+- `vite.config.ts` — has SSR-specific antd and lottie-react workarounds, see gotchas below
 - `.agents/skills/react-router/` — local React Router reference skill
 
 ## Known gotchas
@@ -48,3 +51,12 @@ Fix, in `vite.config.ts`:
 Fix, in `vite.config.ts`:
 - `resolve.alias`: `{ find: /^@ant-design\/icons$/, replacement: "@ant-design/icons/es" }` — the `/es` subpath export has no `"node"` branch, so it always resolves to the real ESM build.
 - `ssr.optimizeDeps.include` must list `"@ant-design/icons/es"` (not the bare `"@ant-design/icons"`) — the alias doesn't retarget the optimizeDeps entry name itself, only normal import resolution within source files, so the two need to agree explicitly.
+
+### `lottie-react` default import resolves to the whole module object (both SSR and client)
+`lottie-react` has no `"exports"` map and isn't `"type": "module"` — just `main`/`module`/`browser` fields, all CJS-ish. Two different failures result, both "Element type is invalid... but got: object" (same symptom class as the icons bug above, different cause):
+- **SSR**: Node's native loader (via `ssr.noExternal` *not* including it) binds a default import to the raw CJS `module.exports` object (`{ default, useLottie, useLottieInteractivity, LottiePlayer, __esModule }`), not `module.exports.default` — Node doesn't do Babel-style `__esModule` interop on its own.
+- **Client dev**: without an alias, Vite's dep optimizer resolves the bare specifier to the `"browser"` field (a UMD build). The UMD wrapper's return value is the same whole-module object, and it ends up as the import's default binding verbatim.
+
+Fix, in `vite.config.ts`:
+- `resolve.alias`: `{ find: /^lottie-react$/, replacement: "lottie-react/build/index.es.js" }` — forces both client and SSR resolution to the package's real ESM build (the `"module"` field target), which does `export { Lottie as default, ... }` correctly.
+- `ssr.noExternal` and `ssr.optimizeDeps.include` both need the package too (same reasoning as antd above) — use the aliased path (`"lottie-react/build/index.es.js"`) in `optimizeDeps.include`, not the bare name, for the same reason the icons fix uses `/es` explicitly.

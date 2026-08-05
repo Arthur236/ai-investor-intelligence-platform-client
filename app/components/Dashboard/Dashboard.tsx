@@ -1,12 +1,13 @@
 import { Layout, theme as antdTheme } from "antd";
 import { useState, type CSSProperties } from "react";
 
-import { AiAnalystRail } from "./AiAnalystRail";
+import { AiAnalystRail } from "../AiAnalystRail/AiAnalystRail";
+import { SideNav } from "../SideNav/SideNav";
+import { KpiComparisonGrid } from "../KpiComparisonGrid/KpiComparisonGrid";
+import { MarketTicker } from "../MarketTicker/MarketTicker";
+import { QualitativeDeepDive } from "../QualitativeDeepDive/QualitativeDeepDive";
+
 import "./dashboard.css";
-import { SideNav } from "./SideNav";
-import { KpiComparisonGrid } from "./KpiComparisonGrid";
-import { MarketTicker } from "./MarketTicker";
-import { QualitativeDeepDive } from "./QualitativeDeepDive";
 
 const { Content } = Layout;
 

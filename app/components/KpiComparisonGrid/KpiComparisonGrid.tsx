@@ -1,6 +1,6 @@
 import { Card, Col, Row } from "antd";
 
-import { companies, metrics } from "./data";
+import { companies, metrics } from "../../mocks/data";
 
 const numberFormatter = new Intl.NumberFormat("en-US");
 
@@ -29,11 +29,16 @@ export function KpiComparisonGrid() {
                 return (
                   <div className="kpi-card__row" key={company.key}>
                     <div className="kpi-card__row-top">
-                      <span className="kpi-card__badge" style={{ background: company.color }}>
+                      <span
+                        className="kpi-card__badge"
+                        style={{ background: company.color }}
+                      >
                         {company.key.slice(0, 2)}
                       </span>
                       <span className="kpi-card__name">{company.name}</span>
-                      <span className="kpi-card__value">{numberFormatter.format(value)}</span>
+                      <span className="kpi-card__value">
+                        {numberFormatter.format(value)}
+                      </span>
                     </div>
                     <div className="kpi-card__bar-track">
                       <div

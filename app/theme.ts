@@ -1,11 +1,13 @@
 import { theme as antdTheme, type ThemeConfig } from "antd";
 
+export type ThemeMode = "dark" | "light";
+
 /**
  * "Signal" — dark analyst-terminal theme. Values match the approved dashboard
  * concept (see docs/JOURNAL.md): validated for contrast/CVD separation against
  * the #0b1220 surface before being chosen.
  */
-export const theme: ThemeConfig = {
+export const darkTheme: ThemeConfig = {
   algorithm: antdTheme.darkAlgorithm,
   token: {
     fontFamily: "'Nunito', sans-serif",
@@ -41,4 +43,54 @@ export const theme: ThemeConfig = {
       borderRadiusLG: 10,
     },
   },
+};
+
+/**
+ * "Horizon" — light executive-briefing theme, the counterpart concept
+ * reviewed alongside "Signal" (see docs/JOURNAL.md, 2026-08-05 entry).
+ * colorPrimary/colorWarning are darkened versions of Signal's accent/warning
+ * to hold AA contrast against a white surface.
+ */
+export const lightTheme: ThemeConfig = {
+  algorithm: antdTheme.defaultAlgorithm,
+  token: {
+    fontFamily: "'Nunito', sans-serif",
+    colorPrimary: "#2f6fe0",
+    colorSuccess: "#178a63",
+    colorWarning: "#a15d00",
+    colorError: "#d5414c",
+    colorInfo: "#2f6fe0",
+    colorBgBase: "#f4f6fb",
+    colorBgContainer: "#ffffff",
+    colorBgElevated: "#ffffff",
+    colorBgLayout: "#eef1f8",
+    colorBorder: "#dbe2ef",
+    colorBorderSecondary: "#e8ecf5",
+    colorTextBase: "#16213a",
+    borderRadius: 8,
+  },
+  components: {
+    Layout: {
+      siderBg: "#ffffff",
+      lightSiderBg: "#ffffff",
+      headerBg: "#ffffff",
+      bodyBg: "#eef1f8",
+    },
+    Menu: {
+      itemBg: "#ffffff",
+      itemSelectedBg: "rgba(47,111,224,0.1)",
+      itemColor: "#4b5876",
+      itemSelectedColor: "#2f6fe0",
+      itemHoverBg: "rgba(15,23,42,0.045)",
+    },
+    Card: {
+      colorBgContainer: "#ffffff",
+      borderRadiusLG: 10,
+    },
+  },
+};
+
+export const themes: Record<ThemeMode, ThemeConfig> = {
+  dark: darkTheme,
+  light: lightTheme,
 };

@@ -2,7 +2,7 @@ import { CheckCircleOutlined, WarningOutlined } from "@ant-design/icons";
 import { Card, Col, Row, Segmented } from "antd";
 import { useState } from "react";
 
-import { companies, qualitative, type CompanyKey } from "./data";
+import { companies, qualitative, type CompanyKey } from "../../mocks/data";
 
 export function QualitativeDeepDive() {
   const [selected, setSelected] = useState<CompanyKey>("AAPL");
@@ -12,8 +12,12 @@ export function QualitativeDeepDive() {
     <div className="qualitative-deep-dive">
       <div className="qualitative-deep-dive__head">
         <div>
-          <h3 className="qualitative-deep-dive__title">Qualitative intelligence deep-dive</h3>
-          <div className="qualitative-deep-dive__sub">AI-extracted from the ingested 10-K</div>
+          <h3 className="qualitative-deep-dive__title">
+            Qualitative intelligence deep-dive
+          </h3>
+          <div className="qualitative-deep-dive__sub">
+            AI-extracted from the ingested 10-K
+          </div>
         </div>
         <Segmented
           value={selected}
@@ -24,7 +28,13 @@ export function QualitativeDeepDive() {
 
       <Row gutter={[14, 14]} className="qualitative-deep-dive__grid">
         <Col xs={24} md={12}>
-          <Card title={<span className="qualitative-deep-dive__card-title is-good">Top growth drivers</span>}>
+          <Card
+            title={
+              <span className="qualitative-deep-dive__card-title is-good">
+                Top growth drivers
+              </span>
+            }
+          >
             <ul className="qual-list">
               {insights.growth.map((text) => (
                 <li className="qual-list__item is-good" key={text}>
@@ -36,7 +46,13 @@ export function QualitativeDeepDive() {
           </Card>
         </Col>
         <Col xs={24} md={12}>
-          <Card title={<span className="qualitative-deep-dive__card-title is-warn">Top risk factors</span>}>
+          <Card
+            title={
+              <span className="qualitative-deep-dive__card-title is-warn">
+                Top risk factors
+              </span>
+            }
+          >
             <ul className="qual-list">
               {insights.risk.map((text) => (
                 <li className="qual-list__item is-warn" key={text}>
