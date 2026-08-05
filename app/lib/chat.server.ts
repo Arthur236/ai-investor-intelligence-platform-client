@@ -21,3 +21,15 @@ export async function sendChatMessage(input: ChatRequest): Promise<ChatReply> {
   }
   return (await res.json()) as ChatReply;
 }
+
+export async function streamChatMessage(input: ChatRequest): Promise<Response> {
+  const res = await fetch(`${API_URL}/api/chat/stream`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok || !res.body) {
+    throw new Error(`Failed to fetch ${API_URL}/api/chat/stream: ${res.status} ${res.statusText}`);
+  }
+  return res;
+}

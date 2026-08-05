@@ -51,30 +51,77 @@ export function AiAnalystRail() {
     document.body.style.userSelect = "none";
   }
 
+  const FALLBACK_TEXT = "Sorry, I couldn't reach the analyst service. Please try again.";
+
+  function appendToLastMessage(token: string) {
+    setMessages((prev) => {
+      const next = [...prev];
+      const last = next[next.length - 1];
+      next[next.length - 1] = { ...last, text: last.text + token };
+      return next;
+    });
+  }
+
+  function replaceLastMessage(text: string) {
+    setMessages((prev) => {
+      const next = [...prev];
+      next[next.length - 1] = { role: "assistant", text };
+      return next;
+    });
+  }
+
   async function sendDraft() {
     const text = draft.trim();
     if (!text || pending) return;
-    setMessages((prev) => [...prev, { role: "user", text }]);
+    setMessages((prev) => [...prev, { role: "user", text }, { role: "assistant", text: "" }]);
     setDraft("");
     setPending(true);
 
+    let gotAnyToken = false;
+
     try {
-      const res = await fetch("/api/chat", {
+      const res = await fetch("/api/chat/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: text }),
       });
-      const body = await res.json();
-      const answer =
-        res.ok && typeof body.answer === "string"
-          ? body.answer
-          : "Sorry, I couldn't reach the analyst service. Please try again.";
-      setMessages((prev) => [...prev, { role: "assistant", text: answer }]);
+      if (!res.ok || !res.body) {
+        throw new Error("Stream request failed");
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const events = buffer.split("\n\n");
+        buffer = events.pop() ?? "";
+        for (const event of events) {
+          const line = event.trim();
+          if (!line.startsWith("data:")) continue;
+          const data = line.slice(5).trim();
+          if (data === "[DONE]") continue;
+          try {
+            const parsed = JSON.parse(data);
+            if (typeof parsed.token === "string" && parsed.token) {
+              gotAnyToken = true;
+              appendToLastMessage(parsed.token);
+            }
+          } catch {
+            // ignore malformed SSE chunk
+          }
+        }
+      }
+
+      if (!gotAnyToken) {
+        replaceLastMessage(FALLBACK_TEXT);
+      }
     } catch {
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", text: "Sorry, I couldn't reach the analyst service. Please try again." },
-      ]);
+      replaceLastMessage(FALLBACK_TEXT);
     } finally {
       setPending(false);
     }
@@ -122,34 +169,41 @@ export function AiAnalystRail() {
       {!collapsed && (
         <>
           <div className="ai-rail__thread">
-            {messages.map((message, i) => (
-              <div className={`ai-rail__message is-${message.role}`} key={i}>
-                <Avatar
-                  size={24}
-                  className="ai-rail__avatar"
-                  icon={
-                    message.role === "assistant" ? (
-                      <RobotOutlined />
+            {messages.map((message, i) => {
+              const isPendingReply =
+                pending &&
+                i === messages.length - 1 &&
+                message.role === "assistant" &&
+                message.text === "";
+              return (
+                <div className={`ai-rail__message is-${message.role}`} key={i}>
+                  <Avatar
+                    size={24}
+                    className="ai-rail__avatar"
+                    icon={
+                      message.role === "assistant" ? (
+                        <RobotOutlined />
+                      ) : (
+                        <UserOutlined />
+                      )
+                    }
+                  />
+                  <div
+                    className={`ai-rail__bubble${isPendingReply ? " ai-rail__bubble--typing" : ""}`}
+                  >
+                    {isPendingReply ? (
+                      <>
+                        <span className="ai-rail__typing-dot" />
+                        <span className="ai-rail__typing-dot" />
+                        <span className="ai-rail__typing-dot" />
+                      </>
                     ) : (
-                      <UserOutlined />
-                    )
-                  }
-                />
-                <div className="ai-rail__bubble">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.text}</ReactMarkdown>
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.text}</ReactMarkdown>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
-            {pending && (
-              <div className="ai-rail__message is-assistant">
-                <Avatar size={24} className="ai-rail__avatar" icon={<RobotOutlined />} />
-                <div className="ai-rail__bubble ai-rail__bubble--typing">
-                  <span className="ai-rail__typing-dot" />
-                  <span className="ai-rail__typing-dot" />
-                  <span className="ai-rail__typing-dot" />
-                </div>
-              </div>
-            )}
+              );
+            })}
           </div>
           <div className="ai-rail__composer">
             <Input

@@ -2,6 +2,13 @@
 
 Dated log of notable changes, decisions, and gotchas for this repo — newest entries at the top. This exists so agents and contributors don't have to rediscover non-obvious findings. See `CLAUDE.md` for the update protocol.
 
+## 2026-08-05 (15)
+Switched the AI Analyst chat from a single buffered `POST /api/chat` round trip to token-by-token streaming, using an SSE endpoint (`POST /api/chat/stream`) the upstream server app already exposed but the client wasn't calling. New resource route `app/routes/chat.stream.ts` mirrors `chat.ts`'s request validation but instead of awaiting/relaying JSON, it hands the upstream fetch's raw `Response.body` straight through as its own body with `Content-Type: text/event-stream` — no need to parse-then-reserialize the SSE frames server-side, they pass through byte-for-byte. New `streamChatMessage()` in `chat.server.ts` alongside the existing `sendChatMessage()` (kept, now unused by the UI, as a non-streaming fallback).
+
+On the client, `AiAnalystRail.sendDraft()` now pushes an *empty* placeholder assistant message immediately, then reads the response body via `res.body.getReader()` + `TextDecoder`, buffering and splitting on `"\n\n"` to recover individual SSE events, and appends each event's `token` onto that last message's text as it arrives. Folded the "Thinking…" indicator into that same placeholder rather than a separate pending-state element: while `pending` is true and the last message's text is still `""`, the bubble renders the three-dot bouncing indicator (added earlier today) instead of `ReactMarkdown`; the instant the first token lands the text is non-empty and it swaps to the streaming markdown in place. Non-obvious bit: `react-markdown` re-parses the whole accumulated string on every token, so partial/incomplete markdown mid-stream (e.g. a table cut off mid-row) just renders as plain-looking text rather than throwing — no special handling needed for incomplete markdown.
+
+Verified with a direct `curl -N` against the route before touching the browser (confirms the relay/framing is correct independent of the client parsing logic), then again in-browser. Zero-tokens-received (stream opens but nothing comes through, or a non-OK/no-body response) falls back to the same fixed apology message as the old error path.
+
 ## 2026-08-05 (14)
 Confirmed the upstream `/api/chat` 500 noted in the previous entry was a transient server-side issue — it's now returning real answers, including markdown-formatted ones (tables, bullet lists, bold section headers).
 
