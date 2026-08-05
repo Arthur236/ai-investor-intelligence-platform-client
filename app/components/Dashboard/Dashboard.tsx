@@ -1,6 +1,7 @@
 import { Layout, theme as antdTheme } from "antd";
 import { useState, type CSSProperties } from "react";
 
+import type { DashboardData } from "../../lib/metrics-types";
 import { AiAnalystRail } from "../AiAnalystRail/AiAnalystRail";
 import { SideNav } from "../SideNav/SideNav";
 import { KpiComparisonGrid } from "../KpiComparisonGrid/KpiComparisonGrid";
@@ -11,7 +12,7 @@ import "./dashboard.css";
 
 const { Content } = Layout;
 
-export function Dashboard() {
+export function Dashboard({ data }: { data: DashboardData }) {
   const [sideNavCollapsed, setSideNavCollapsed] = useState(false);
   const { token } = antdTheme.useToken();
 
@@ -36,11 +37,12 @@ export function Dashboard() {
           <div className="dashboard-content__header">
             <h2>KPI comparison</h2>
             <div className="dashboard-content__sub">
-              3 companies · FY2024 filings ingested · figures in $ millions
+              {data.companies.length} companies · FY{data.year} filings ingested · figures in $
+              millions
             </div>
           </div>
-          <KpiComparisonGrid />
-          <QualitativeDeepDive />
+          <KpiComparisonGrid companies={data.companies} metrics={data.metrics} />
+          <QualitativeDeepDive companies={data.companies} qualitative={data.qualitative} />
         </Content>
       </Layout>
       <AiAnalystRail />

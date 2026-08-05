@@ -2,6 +2,11 @@
 
 Dated log of notable changes, decisions, and gotchas for this repo — newest entries at the top. This exists so agents and contributors don't have to rediscover non-obvious findings. See `CLAUDE.md` for the update protocol.
 
+## 2026-08-05 (12)
+Wired the KPI grid and qualitative deep-dive to live data from the `ai-investor-intelligence-platform-server` app's `GET /api/metrics` instead of hardcoded mocks. New `app/lib/metrics.server.ts` fetches and reshapes the raw rows (server-only, via a `home.tsx` route `loader`, so the browser never talks to the API directly — no CORS setup needed). Two real-data quirks worth remembering: (1) filing values arrive as formatted strings like `"$716,924"`, and at least one field in the wild has a stray unit suffix (`"$818,042M"`) — `parseMoney()` strips everything but digits/`.`/`-` rather than assuming a fixed format; (2) `growth_drivers`/`risk_factors` arrive as one `"- bullet\n- bullet"` string per company, split client-side into arrays.
+
+Also switched the company identity model from a fixed `CompanyKey` union (`"AAPL" | "MSFT" | "TSLA"`) to plain company-name strings, since the API returns however many companies are ingested (currently 6: Amazon, Apple, Google, Meta, Microsoft, Tesla) rather than a fixed three — colors/initials are now assigned by ingestion order from a palette instead of being hardcoded per ticker. `KpiComparisonGrid` filters out a company from a metric's ranking entirely when that metric is `null` for it (several fields are missing per-company in the current dataset) rather than showing a zero-value bar. The market ticker and AI Analyst chat panel are untouched and still mock data — the metrics endpoint doesn't cover either.
+
 ## 2026-08-05 (11)
 Mirrored the moon crescent horizontally and gave it a static -25° tilt, per user aesthetic feedback. Mirroring a Lottie custom bezier shape (`ty: "sh"`) around a pivot means negating the x-component of every vertex (`newX = 2*pivotX - x`) and of every `i`/`o` tangent's x-component (tangents are relative offsets, so only the sign flips, not a recompute around the pivot) — done here in `lottie/moon.json`'s `crescent` layer shape. The tilt is just the layer's static `ks.r`, unrelated to the mirroring.
 

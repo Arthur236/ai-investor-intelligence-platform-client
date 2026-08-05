@@ -2,11 +2,17 @@ import { CheckCircleOutlined, WarningOutlined } from "@ant-design/icons";
 import { Card, Col, Row, Segmented } from "antd";
 import { useState } from "react";
 
-import { companies, qualitative, type CompanyKey } from "../../mocks/data";
+import type { Company, QualitativeInsights } from "../../lib/metrics-types";
 
-export function QualitativeDeepDive() {
-  const [selected, setSelected] = useState<CompanyKey>("AAPL");
-  const insights = qualitative[selected];
+export function QualitativeDeepDive({
+  companies,
+  qualitative,
+}: {
+  companies: Company[];
+  qualitative: Record<string, QualitativeInsights>;
+}) {
+  const [selected, setSelected] = useState<string>(companies[0]?.key ?? "");
+  const insights: QualitativeInsights = qualitative[selected] ?? { growth: [], risk: [] };
 
   return (
     <div className="qualitative-deep-dive">
@@ -21,7 +27,7 @@ export function QualitativeDeepDive() {
         </div>
         <Segmented
           value={selected}
-          onChange={(value) => setSelected(value as CompanyKey)}
+          onChange={(value) => setSelected(value as string)}
           options={companies.map((c) => ({ label: c.name, value: c.key }))}
         />
       </div>

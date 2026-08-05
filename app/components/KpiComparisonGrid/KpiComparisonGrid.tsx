@@ -1,17 +1,24 @@
 import { Card, Col, Row } from "antd";
 
-import { companies, metrics } from "../../mocks/data";
+import type { Company, MetricRow } from "../../lib/metrics-types";
 
 const numberFormatter = new Intl.NumberFormat("en-US");
 
-export function KpiComparisonGrid() {
+export function KpiComparisonGrid({
+  companies,
+  metrics,
+}: {
+  companies: Company[];
+  metrics: MetricRow[];
+}) {
   return (
     <Row gutter={[14, 14]}>
       {metrics.map((metric) => {
         const ranked = companies
           .map((company) => ({ company, value: metric.values[company.key] }))
+          .filter((entry): entry is { company: Company; value: number } => entry.value != null)
           .sort((a, b) => b.value - a.value);
-        const max = ranked[0].value;
+        const max = ranked[0]?.value ?? 0;
 
         return (
           <Col xs={24} md={12} xl={8} key={metric.key}>
@@ -24,8 +31,9 @@ export function KpiComparisonGrid() {
                 </div>
               }
             >
+              {ranked.length === 0 && <div className="kpi-card__sub">No data reported</div>}
               {ranked.map(({ company, value }) => {
-                const pct = Math.max(6, Math.round((value / max) * 100));
+                const pct = max > 0 ? Math.max(6, Math.round((value / max) * 100)) : 0;
                 return (
                   <div className="kpi-card__row" key={company.key}>
                     <div className="kpi-card__row-top">
@@ -33,7 +41,7 @@ export function KpiComparisonGrid() {
                         className="kpi-card__badge"
                         style={{ background: company.color }}
                       >
-                        {company.key.slice(0, 2)}
+                        {company.initials}
                       </span>
                       <span className="kpi-card__name">{company.name}</span>
                       <span className="kpi-card__value">

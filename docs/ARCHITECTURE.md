@@ -3,7 +3,7 @@
 _Last updated: 2026-08-05. This file is a snapshot of current reality, not a history — see `JOURNAL.md` for how things got this way. Update instructions are in `CLAUDE.md`._
 
 ## Purpose
-AI Investor Intelligence Platform — client app. A company-research workspace: ingest a filing (10-K/10-Q/earnings PDF), compare KPIs across companies side by side, review AI-extracted growth drivers/risk factors per company, and ask an AI Analyst about what changed and why. Currently one dashboard view (`/`) with mock data — no live backend/ingestion wired up yet.
+AI Investor Intelligence Platform — client app. A company-research workspace: ingest a filing (10-K/10-Q/earnings PDF), compare KPIs across companies side by side, review AI-extracted growth drivers/risk factors per company, and ask an AI Analyst about what changed and why. One dashboard view (`/`); the KPI grid and qualitative deep-dive are now backed by the live `ai-investor-intelligence-platform-server` app's `/api/metrics` endpoint (see "Data flow" below). The market ticker and AI Analyst chat panel are still mock data — no `/api/chat` or ticker feed wired up yet.
 
 ## Stack
 - **React Router 8** in framework mode, SSR enabled (`react-router.config.ts`)
@@ -18,20 +18,25 @@ AI Investor Intelligence Platform — client app. A company-research workspace: 
 - `app/theme.ts` — antd `ThemeConfig`s: dark "Signal" (`darkTheme`, the approved dashboard concept) and light "Horizon" (`lightTheme`), exported together as `themes: Record<ThemeMode, ThemeConfig>`
 - `app/theme-mode.tsx` — `ThemeModeProvider`/`useThemeMode`: holds the current `"dark" | "light"` mode, persists it to `localStorage`, and mirrors it onto `<html data-theme>` for the plain-CSS parts of the page (see gotcha below on the SSR default)
 - `app/routes.ts` — route table
-- `app/routes/home.tsx` — index route, renders `Dashboard`
-- `app/dashboard/` — the dashboard feature
-  - `Dashboard.tsx` — composes the layout (sider + ticker + content + AI rail); bridges antd theme tokens to plain CSS via `--dash-*` custom properties (see `dashboard.css`)
-  - `SideNav.tsx` — collapsible nav (brand, ingest dropzone, single "Overview" item, theme toggle pinned to the bottom); `theme={mode}` on its `Sider`/`Menu` so it follows the active theme
-  - `ThemeToggle.tsx` — the pinned sun/moon switch; renders two `lottie-react` `<Lottie>` icons (`lottie/sun.json`, `lottie/moon.json`, both hand-authored) absolutely stacked and cross-faded via CSS opacity/transform based on `useThemeMode()`
-  - `lottie/sun.json`, `lottie/moon.json` — small hand-built Lottie animations (detached, slowly rotating rays that pulse in size + breathing core; a crescent drawn as a single custom bezier path + twinkling stars). No external asset fetch — see JOURNAL for why, and for a lottie-web keyframe gotcha hit while authoring these (missing `i`/`o` easing on a keyframe throws and silently blanks the whole animation, not just that property).
-  - `MarketTicker.tsx` — scrolling index ticker (CSS-animated, respects `prefers-reduced-motion`)
-  - `KpiComparisonGrid.tsx` — per-metric cards comparing companies with proportional bars
-  - `QualitativeDeepDive.tsx` — company-selectable growth-drivers/risk-factors panels
-  - `AiAnalystRail.tsx` — persistent, collapsible chat panel (right-docked `Layout.Sider`, always `theme="light"` by design — an intentional accent panel, independent of the app-wide mode)
-  - `data.ts` — typed mock data (companies, metrics, qualitative content, ticker, chat thread)
-  - `dashboard.css` — the styling antd tokens can't express (marquee keyframes, KPI bars, chat bubbles, theme-toggle track/thumb); reads `--dash-*` vars set by `Dashboard.tsx`
+- `app/routes/home.tsx` — index route; its `loader` calls `fetchDashboardData()` (server-only) and hands the result to `Dashboard` via `loaderData`
+- `app/lib/metrics-types.ts` — shared domain types for the dashboard's live data (`Company`, `MetricRow`, `QualitativeInsights`, `DashboardData`); plain `.ts` so components can import the types too
+- `app/lib/metrics.server.ts` — fetches `${API_URL:-http://localhost:8000}/api/metrics` and reshapes the raw rows into `DashboardData`: parses `"$716,924"`-style strings to numbers (`parseMoney`, tolerant of stray unit suffixes), splits the `growth_drivers`/`risk_factors` bullet strings into arrays, and assigns each company a color from a fixed palette by ingestion order. `.server.ts` suffix keeps it out of the client bundle (React Router convention).
+- `app/components/` — the dashboard feature, one subfolder per component
+  - `Dashboard/Dashboard.tsx` — composes the layout (sider + ticker + content + AI rail); takes the loader's `DashboardData` as a `data` prop and threads it into `KpiComparisonGrid`/`QualitativeDeepDive`; bridges antd theme tokens to plain CSS via `--dash-*` custom properties (see `dashboard.css`)
+  - `SideNav/SideNav.tsx` — collapsible nav (brand, ingest dropzone, single "Overview" item, theme toggle pinned to the bottom); `theme={mode}` on its `Sider`/`Menu` so it follows the active theme
+  - `ThemeToggle/ThemeToggle.tsx` — the pinned sun/moon switch; renders two `lottie-react` `<Lottie>` icons (`app/assets/lottie/sun.json`, `moon.json`, both hand-authored) absolutely stacked and cross-faded via CSS opacity/transform based on `useThemeMode()`
+  - `app/assets/lottie/sun.json`, `moon.json` — small hand-built Lottie animations (detached, slowly rotating rays that pulse in size + breathing core; a crescent drawn as a single custom bezier path + twinkling stars). No external asset fetch — see JOURNAL for why, and for a lottie-web keyframe gotcha hit while authoring these (missing `i`/`o` easing on a keyframe throws and silently blanks the whole animation, not just that property).
+  - `MarketTicker/MarketTicker.tsx` — scrolling index ticker (CSS-animated, respects `prefers-reduced-motion`); still mock data (`app/mocks/data.ts`) — no live market-data feed
+  - `KpiComparisonGrid/KpiComparisonGrid.tsx` — per-metric cards comparing companies with proportional bars; takes `companies`/`metrics` props (live data), filters out companies with a `null` value for that metric rather than showing a zero bar
+  - `QualitativeDeepDive/QualitativeDeepDive.tsx` — company-selectable growth-drivers/risk-factors panels; takes `companies`/`qualitative` props (live data), company keys are the plain company name strings from the API (no fixed ticker union anymore)
+  - `AiAnalystRail/AiAnalystRail.tsx` — persistent, collapsible chat panel (right-docked `Layout.Sider`, always `theme="light"` by design — an intentional accent panel, independent of the app-wide mode); still mock chat thread (`app/mocks/data.ts`) — no `/api/chat` wiring yet
+  - `Dashboard/dashboard.css` — the styling antd tokens can't express (marquee keyframes, KPI bars, chat bubbles, theme-toggle track/thumb); reads `--dash-*` vars set by `Dashboard.tsx`
+- `app/mocks/data.ts` — remaining mock data not yet backed by a live endpoint: `tickerItems`, `chatThread`
 - `vite.config.ts` — has SSR-specific antd and lottie-react workarounds, see gotchas below
 - `.agents/skills/react-router/` — local React Router reference skill
+
+## Data flow
+`app/routes/home.tsx`'s `loader` runs server-side only (standard React Router behavior) and calls `fetchDashboardData()` in `app/lib/metrics.server.ts`, which does a plain `fetch` to the server app's `/api/metrics` (base URL from `API_URL` env var, defaults to `http://localhost:8000`). Because this only ever runs in Node (initial SSR render and server-side loader re-execution on client navigation), there's no CORS concern and no client-side fetch code — the browser never talks to port 8000 directly. The server app must be running (`http://localhost:8000/docs` for its OpenAPI docs) for the dashboard to load; there's no fallback/mock path if it's down, so a stopped server surfaces as a route-level error boundary.
 
 ## Known gotchas
 
