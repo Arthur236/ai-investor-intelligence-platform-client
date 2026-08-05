@@ -2,6 +2,22 @@
 
 Dated log of notable changes, decisions, and gotchas for this repo — newest entries at the top. This exists so agents and contributors don't have to rediscover non-obvious findings. See `CLAUDE.md` for the update protocol.
 
+## 2026-08-05 (14)
+Confirmed the upstream `/api/chat` 500 noted in the previous entry was a transient server-side issue — it's now returning real answers, including markdown-formatted ones (tables, bullet lists, bold section headers).
+
+Added two AI Analyst rail improvements while confirming that: markdown rendering (`react-markdown` + `remark-gfm`, new deps) for every chat bubble, and a drag-to-resize handle on the rail's left edge. Two implementation notes worth remembering if touched again:
+- The resize math (`AiAnalystRail.tsx`) uses `window.innerWidth - e.clientX` on `mousemove` rather than a `getBoundingClientRect()`-based delta — works because the rail is always flush against the right edge of the viewport (no other layout puts anything to its right), so the distance from the cursor to the viewport's right edge *is* the panel width directly. This breaks if the rail ever stops being the rightmost element.
+- antd's `Layout.Sider` animates `width` changes by default (its collapse transition). Without suppressing that mid-drag, the panel visibly lags behind the cursor during a resize. Fixed with a `resizing` boolean toggling an `.is-resizing` class that forces `transition: none !important` on the sider and its children only while a drag is in progress.
+
+Also switched `.ai-rail__bubble`'s `max-width` from a fixed `220px` to `82%` — needed once the rail became resizable, since a fixed pixel cap would leave a growing empty gap as the panel widens.
+
+## 2026-08-05 (13)
+Wired the AI Analyst chat panel (`AiAnalystRail`) to the live `POST /api/chat` endpoint on the server app, instead of just echoing the user's message into local state. Deliberately did *not* have the browser call the server app directly even though its CORS is permissive enough to allow it (confirmed via `OPTIONS` preflight) — added a resource route instead (`app/routes.ts` → `route("api/chat", "routes/chat.ts")`, no UI, just an `action`) that the browser calls, which does the real upstream call server-side via `sendChatMessage()` in the new `app/lib/chat.server.ts`. Same reasoning as the metrics loader: keeps `API_URL` server-only and out of the client bundle, one consistent pattern for "talking to the backend" in this repo. Extracted the previously-duplicated `API_URL` env lookup into `app/lib/api-url.server.ts`, imported by both `metrics.server.ts` and the new `chat.server.ts`.
+
+`AiAnalystRail` now tracks a `pending` boolean: shows a "Thinking…" bubble and disables the input/send button while waiting, and on any failure (upstream error or network failure) appends a fixed apology message rather than surfacing a raw error or throwing.
+
+**Found, not fixed (out of scope for this repo):** the server app's `POST /api/chat` currently 500s on every request, including the simplest possible payload (`{"message": "Hello"}`) tested directly against `localhost:8000`. Confirmed the client-side plumbing is correct end-to-end — the request reaches `chat.ts`'s action, the upstream 500 is caught and relayed as a 502, and the UI shows the graceful fallback message — but no actual chat answer has been seen yet. Re-test once the server-side issue is fixed; nothing on the client should need to change.
+
 ## 2026-08-05 (12)
 Wired the KPI grid and qualitative deep-dive to live data from the `ai-investor-intelligence-platform-server` app's `GET /api/metrics` instead of hardcoded mocks. New `app/lib/metrics.server.ts` fetches and reshapes the raw rows (server-only, via a `home.tsx` route `loader`, so the browser never talks to the API directly — no CORS setup needed). Two real-data quirks worth remembering: (1) filing values arrive as formatted strings like `"$716,924"`, and at least one field in the wild has a stray unit suffix (`"$818,042M"`) — `parseMoney()` strips everything but digits/`.`/`-` rather than assuming a fixed format; (2) `growth_drivers`/`risk_factors` arrive as one `"- bullet\n- bullet"` string per company, split client-side into arrays.
 

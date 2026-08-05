@@ -25,14 +25,4 @@ export const chatThread: ChatMessage[] = [
     role: "assistant",
     text: "Hello! I'm your AI Financial Analyst. Ask me anything about the ingested company reports — revenue trends, risk analysis, growth drivers, and more.",
   },
-  { role: "user", text: "How does Apple's operating margin compare to Microsoft's?" },
-  {
-    role: "assistant",
-    text: "Apple's FY2024 operating margin is ~31.5% ($123.2B on $391.0B revenue). Microsoft's is ~44.6% ($109.4B on $245.1B revenue) — its software-heavy mix carries structurally higher margins even though Apple's absolute revenue is larger.",
-  },
-  { role: "user", text: "What's driving Tesla's net income drop?" },
-  {
-    role: "assistant",
-    text: "Tesla's FY2024 net income fell to $7.09B from $14.99B in FY2023 (−52.7%). The filing cites vehicle pricing pressure, higher costs during the Cybertruck ramp, and lower regulatory-credit revenue as the main drivers.",
-  },
 ];

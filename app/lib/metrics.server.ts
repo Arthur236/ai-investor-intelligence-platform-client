@@ -5,8 +5,7 @@ import type {
   MetricRow,
   QualitativeInsights,
 } from "./metrics-types";
-
-const API_URL = process.env.API_URL || "";
+import { API_URL } from "./api-url.server";
 
 interface RawMetric {
   company: string;
