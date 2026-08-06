@@ -2,6 +2,11 @@
 
 Dated log of notable changes, decisions, and gotchas for this repo — newest entries at the top. This exists so agents and contributors don't have to rediscover non-obvious findings. See `CLAUDE.md` for the update protocol.
 
+## 2026-08-05 (16)
+Generated a real app icon (`public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`), replacing the React Router template default. Design mirrors the sidebar brand mark exactly (`.dashboard-sider__mark` in `dashboard.css`): rounded-square "AI" monogram in the Signal theme's accent blue on a dark navy surface, so the browser tab matches the in-app identity. Wired explicit `<link rel="icon">`/`<link rel="apple-touch-icon">` tags into `app/root.tsx`'s `links` export rather than relying on the implicit `/favicon.ico` convention, so the SVG (crisp at any size) is preferred by browsers that support it, with the `.ico` as fallback.
+
+Gotcha: ImageMagick's built-in SVG delegate (`magick`) failed on this file with a font-loading error (`unable to read font`) even though the font-family was a plain fallback stack — its MSVG renderer doesn't reliably resolve text. `brew install librsvg` and rendering with `rsvg-convert` instead worked without issue. Worth remembering if any future asset pipeline needs SVG rasterization — reach for `rsvg-convert` over `magick` for anything with `<text>` in it.
+
 ## 2026-08-05 (15)
 Switched the AI Analyst chat from a single buffered `POST /api/chat` round trip to token-by-token streaming, using an SSE endpoint (`POST /api/chat/stream`) the upstream server app already exposed but the client wasn't calling. New resource route `app/routes/chat.stream.ts` mirrors `chat.ts`'s request validation but instead of awaiting/relaying JSON, it hands the upstream fetch's raw `Response.body` straight through as its own body with `Content-Type: text/event-stream` — no need to parse-then-reserialize the SSE frames server-side, they pass through byte-for-byte. New `streamChatMessage()` in `chat.server.ts` alongside the existing `sendChatMessage()` (kept, now unused by the UI, as a non-streaming fallback).
 
